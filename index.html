@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAI - Zamonaviy Ta'lim Tizimi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Nunito', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <!-- Xabarnoma hududi -->
+    <div id="toastBox" class="toast-box"></div>
+
+    <!-- ==================== LOGIN SAHIFA ==================== -->
+    <div id="loginPage" class="login-bg">
+        <div class="login-card fade-in">
+
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-3"
+                     style="background:var(--pri)">
+                    <i class="fas fa-graduation-cap text-xl text-white"></i>
+                </div>
+                <h1 class="text-xl font-black" style="color:var(--pri)">EduAI</h1>
+                <p class="text-xs mt-1" style="color:var(--muted)">Vazifa tekshirish tizimi</p>
+            </div>
+
+            <!-- O'qituvchi / Talaba tablari -->
+            <div class="tab-bar">
+                <button class="tab-b on" data-tab="teacher" onclick="switchTab('teacher')">
+                    <i class="fas fa-chalkboard-user mr-1"></i>O'qituvchi
+                </button>
+                <button class="tab-b" data-tab="student" onclick="switchTab('student')">
+                    <i class="fas fa-user-graduate mr-1"></i>Talaba
+                </button>
+            </div>
+
+            <!-- O'qituvchi forma -->
+            <div id="teacherForm">
+                <div class="mb-3">
+                    <label class="block text-xs font-bold mb-1.5" style="color:var(--txt2)">Ism</label>
+                    <input id="tName" class="inp" placeholder="O'qituvchi ismi" type="text">
+                </div>
+                <div class="mb-5">
+                    <label class="block text-xs font-bold mb-1.5" style="color:var(--txt2)">Parol</label>
+                    <div class="relative">
+                        <input id="tPass" class="inp" placeholder="Parol" type="password">
+                        <button onclick="togglePw('tPass',this)"
+                                style="position:absolute;right:12px;top:50%;transform:translateY(-50%);
+                                       background:none;border:none;color:var(--muted);cursor:pointer">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Talaba forma -->
+            <div id="studentForm" class="hidden">
+                <div class="mb-5">
+                    <label class="block text-xs font-bold mb-1.5" style="color:var(--txt2)">Ism</label>
+                    <input id="sName" class="inp" placeholder="Talaba ismi" type="text">
+                </div>
+            </div>
+
+            <button class="btn-p w-full justify-center text-sm py-3" onclick="handleLogin()">
+                <i class="fas fa-right-to-bracket"></i> Kirish
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== O'QITUVCHI PANEL ==================== -->
+    <div id="teacherPanel" class="hidden">
+
+        <!-- Yon panel -->
+        <aside id="tSidebar" class="sidebar">
+            <div class="p-5 pb-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center"
+                         style="background:linear-gradient(135deg,var(--pri),var(--acc))">
+                        <i class="fas fa-graduation-cap text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-white text-sm">EduAI</div>
+                        <div class="text-[10px]" style="color:var(--side-txt)">O'quv markazi</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-2 py-3 flex-1 overflow-y-auto">
+                <div class="nav-item active" data-sec="tasks" onclick="tSec('tasks')">
+                    <i class="fas fa-list-check"></i>Vazifalar
+                </div>
+                <div class="nav-item" data-sec="results" onclick="tSec('results')">
+                    <i class="fas fa-chart-bar"></i>Natijalar
+                </div>
+                <div class="nav-item" data-sec="settings" onclick="tSec('settings')">
+                    <i class="fas fa-gear"></i>Sozlamalar
+                </div>
+            </div>
+
+            <div class="p-3 mt-auto" style="border-top:1px solid rgba(255,255,255,0.06)">
+                <div id="tSideUser" class="flex items-center gap-3 px-3 py-2 mb-2">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black"
+                         style="background:rgba(255,255,255,0.1);color:var(--side-act)">O</div>
+                    <div>
+                        <div class="text-xs font-bold" style="color:var(--side-act)">O'qituvchi</div>
+                    </div>
+                </div>
+                <div class="nav-item" style="margin:0" onclick="logout()">
+                    <i class="fas fa-right-from-bracket"></i>Chiqish
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobil qopqoq -->
+        <div id="tOv" class="hidden"
+             style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:35"
+             onclick="closeSb()"></div>
+
+        <!-- Asosiy hudud -->
+        <div class="main-area">
+            <header class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <button onclick="openSb()" class="md:hidden w-10 h-10 rounded-xl flex items-center justify-center"
+                            style="background:var(--card);border:1px solid var(--brd)">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 id="tTitle" class="text-lg font-black">Vazifalar</h2>
+                </div>
+                <button class="dk-tog" onclick="togDark()"></button>
+            </header>
+            <div id="tTasks"></div>
+            <div id="tResults" class="hidden"></div>
+            <div id="tSettings" class="hidden"></div>
+        </div>
+    </div>
+
+    <!-- ==================== TALABA PANEL ==================== -->
+    <div id="studentPanel" class="hidden">
+
+        <!-- Yon panel -->
+        <aside id="sSidebar" class="sidebar">
+            <div class="p-5 pb-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center"
+                         style="background:linear-gradient(135deg,var(--pri),var(--acc))">
+                        <i class="fas fa-graduation-cap text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-white text-sm">EduAI</div>
+                        <div class="text-[10px]" style="color:var(--side-txt)">O'quv markazi</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-2 py-3 flex-1">
+                <div class="nav-item active" data-sec="tasks" onclick="sSec('tasks')">
+                    <i class="fas fa-book-open"></i>Vazifalar
+                </div>
+                <div class="nav-item" data-sec="mysubs" onclick="sSec('mysubs')">
+                    <i class="fas fa-paper-plane"></i>Topshiriqlarim
+                </div>
+            </div>
+
+            <div class="p-3 mt-auto" style="border-top:1px solid rgba(255,255,255,0.06)">
+                <div id="sSideUser" class="flex items-center gap-3 px-3 py-2 mb-2">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black"
+                         style="background:rgba(255,255,255,0.1);color:var(--side-act)">T</div>
+                    <div>
+                        <div class="text-xs font-bold" style="color:var(--side-act)">Talaba</div>
+                    </div>
+                </div>
+                <div class="nav-item" style="margin:0" onclick="logout()">
+                    <i class="fas fa-right-from-bracket"></i>Chiqish
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobil qopqoq -->
+        <div id="sOv" class="hidden"
+             style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:35"
+             onclick="closeSb()"></div>
+
+        <!-- Asosiy hudud -->
+        <div class="main-area">
+            <header class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <button onclick="openSb()" class="md:hidden w-10 h-10 rounded-xl flex items-center justify-center"
+                            style="background:var(--card);border:1px solid var(--brd)">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 id="sTitle" class="text-lg font-black">Vazifalar</h2>
+                </div>
+                <button class="dk-tog" onclick="togDark()"></button>
+            </header>
+            <div id="sTasks"></div>
+            <div id="sMysubs" class="hidden"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: Yangi vazifa ==================== -->
+    <div id="taskModal" class="modal-ov hidden"
+         onclick="if(event.target===this)closeM('taskModal')">
+        <div class="modal-crd">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-base font-black">Yangi vazifa yaratish</h3>
+                <button onclick="closeM('taskModal')"
+                        style="color:var(--muted);background:none;border:none;cursor:pointer;font-size:16px">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+            <div class="mb-3">
+                <label class="block text-xs font-bold mb-1.5" style="color:var(--txt2)">Vazifa nomi *</label>
+                <input id="mTName" class="inp" placeholder="Masalan: Function vazifa">
+            </div>
+            <div class="mb-3">
+                <label class="block text-xs font-bold mb-1.5" style="color:var(--txt2)">Tavsif</label>
+                <textarea id="mTDesc" class="inp" placeholder="Vazifa haqida qisqacha izoh..." rows="2"></textarea>
+            </div>
+            <div class="drop-z" id="dropZ"
+                 onclick="$('mFile').click()"
+                 ondragover="event.preventDefault();this.classList.add('dov')"
+                 ondragleave="this.classList.remove('dov')"
+                 ondrop="hDrop(event)">
+                <i class="fas fa-cloud-arrow-up text-2xl mb-2" style="color:var(--pri)"></i>
+                <p class="text-xs font-bold" style="color:var(--txt2)">Faylni tanlang yoki tashlang</p>
+                <p class="text-[11px] mt-1" style="color:var(--muted)" id="fLabel">Maks 2MB</p>
+                <input id="mFile" type="file" class="hidden" onchange="onFSel(this)">
+            </div>
+            <button class="btn-p w-full justify-center mt-3" onclick="saveTask()">
+                <i class="fas fa-plus"></i> Vazifa yaratish
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: Tahrirlash ==================== -->
+    <div id="editModal" class="modal-ov hidden"
+         onclick="if(event.target===this)closeM('editModal')">
+        <div class="modal-crd">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-base font-black">Vazifani tahrirlash</h3>
+                <button onclick="closeM('editModal')"
+                        style="color:var(--muted);background:none;border:none;cursor:pointer;font-size:16px">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+            <div class="mb-3">
+                <label class="block text-xs font-bold mb-1.5" style="color:var(--txt2)">Vazifa nomi</label>
+                <input id="eTName" class="inp">
+            </div>
+            <div class="mb-3">
+                <label class="block text-xs font-bold mb-1.5" style="color:var(--txt2)">Tavsif</label>
+                <textarea id="eTDesc" class="inp" rows="2"></textarea>
+            </div>
+            <button class="btn-p w-full justify-center" onclick="saveEdit()">
+                <i class="fas fa-check"></i> Saqlash
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: Topshirish ==================== -->
+    <div id="subModal" class="modal-ov hidden"
+         onclick="if(event.target===this)closeM('subModal')">
+        <div class="modal-crd">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-base font-black">Vazifani topshirish</h3>
+                <button onclick="closeM('subModal')"
+                        style="color:var(--muted);background:none;border:none;cursor:pointer;font-size:16px">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+            <div class="mb-3">
+                <label class="block text-xs font-bold mb-1.5" style="color:var(--txt2)">Javob sarlavhasi *</label>
+                <input id="subName" class="inp" placeholder="Masalan: 1-dars javobi">
+            </div>
+            <p class="text-xs font-bold mb-1" style="color:var(--muted)">
+                Topshirilayotgan vazifa: <span id="subOrigName" style="color:var(--pri)"></span>
+            </p>
+            <div class="drop-z mt-3 mb-4"
+                 onclick="$('subFile').click()"
+                 ondragover="event.preventDefault();this.classList.add('dov')"
+                 ondragleave="this.classList.remove('dov')"
+                 ondrop="hSubDrop(event)">
+                <i class="fas fa-cloud-arrow-up text-2xl mb-2" style="color:var(--pri)"></i>
+                <p class="text-xs font-bold" style="color:var(--txt2)">Javob faylni tanlang</p>
+                <p class="text-[11px] mt-1" style="color:var(--muted)" id="subFLabel">
+                    Har qanday fayl, maks 2MB
+                </p>
+                <input id="subFile" type="file" class="hidden" onchange="onSubFSel(this)">
+            </div>
+            <button id="subBtn" class="btn-p w-full justify-center" onclick="submitW()" disabled>
+                <i class="fas fa-paper-plane"></i> Yuborish va AI tekshirish
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: AI tekshiruv ==================== -->
+    <div id="aiModal" class="modal-ov hidden">
+        <div class="modal-crd" style="max-width:500px;max-height:96vh;overflow-y:auto">
+
+            <!-- Qadamlar -->
+            <div id="aiStepsArea">
+                <div class="text-center mb-4">
+                    <div class="inline-flex items-center justify-center w-11 h-11 rounded-full mb-2"
+                         style="background:var(--pri-l)">
+                        <i class="fas fa-brain text-base" style="color:var(--pri)"></i>
+                    </div>
+                    <h3 class="text-sm font-black">AI Tekshiruv</h3>
+                    <p class="text-[11px] mt-0.5" style="color:var(--muted)" id="aiSub">
+                        Vazifa tekshirilmoqda...
+                    </p>
+                </div>
+                <div class="ai-st" id="as1">
+                    <div class="ai-st-ic"><i class="fas fa-file-circle-check"></i></div>
+                    <div>
+                        <div class="text-xs font-bold">Fayl tuzilmasi</div>
+                        <div class="text-[10px]" style="color:var(--muted)">Format va hajm tekshirilmoqda...</div>
+                    </div>
+                </div>
+                <div class="ai-st" id="as2">
+                    <div class="ai-st-ic"><i class="fas fa-microchip"></i></div>
+                    <div>
+                        <div class="text-xs font-bold">Tarkibni tahlil qilish</div>
+                        <div class="text-[10px]" style="color:var(--muted)">Matn va ma'lumotlar qayta ishlanmoqda...</div>
+                    </div>
+                </div>
+                <div class="ai-st" id="as3">
+                    <div class="ai-st-ic"><i class="fas fa-star-half-stroke"></i></div>
+                    <div>
+                        <div class="text-xs font-bold">Baholash</div>
+                        <div class="text-[10px]" style="color:var(--muted)">Me'yorlar asosida ball hisoblanmoqda...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Natija -->
+            <div id="aiResultArea" class="hidden"></div>
+            <button id="aiCloseBtn" class="btn-p w-full justify-center mt-4 hidden" onclick="closeM('aiModal')">
+                <i class="fas fa-check"></i> Yopish
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: Ko'rish ==================== -->
+    <div id="prevModal" class="modal-ov hidden"
+         onclick="if(event.target===this)closeM('prevModal')">
+        <div class="modal-crd" style="max-width:560px">
+            <div id="prevContent"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
